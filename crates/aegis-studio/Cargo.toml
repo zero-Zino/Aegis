@@ -1,0 +1,22 @@
+[package]
+name = "aegis-studio"
+description = "Desktop application for Aegis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+aegis-sdk.workspace = true
+rfd.workspace = true
+serde.workspace = true
+tauri.workspace = true
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

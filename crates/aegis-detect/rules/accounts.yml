@@ -1,0 +1,81 @@
+title: Local user account created
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0b01
+status: test
+description: A user account was created.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1136.001]
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+fields: [TargetUserName, SubjectUserName]
+level: medium
+aegis:
+  headline: "New account {TargetUserName} created by {SubjectUserName} on {Computer}"
+  summary: A new user account was created on this computer.
+  why: Attackers create accounts so they can come back later, even after passwords change.
+  benign:
+    - A new employee was set up.
+    - Some software creates its own account during installation.
+    - Windows creates accounts during its own setup. The creator then ends in a dollar sign ($).
+  next_steps:
+    - Confirm that somebody asked for this account.
+    - Check whether it was also added to the Administrators group.
+    - Disable the account if nobody recognizes it.
+  tests:
+    - name: account created
+      expect: match
+      events: [{channel: Security, event_id: 4720, fields: {TargetUserName: support2, SubjectUserName: jdoe}}]
+    - name: account enabled
+      expect: no-match
+      events: [{channel: Security, event_id: 4722, fields: {TargetUserName: support2}}]
+    - name: account changed
+      expect: no-match
+      events: [{channel: Security, event_id: 4738, fields: {TargetUserName: support2}}]
+---
+title: User added to an administrator group
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0b02
+status: test
+description: An account gained administrator rights through group membership.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1098.007]
+logsource: {product: windows, service: security}
+detection:
+  # Group names are translated on non-English Windows, so match the fixed IDs.
+  local:
+    EventID: 4732
+    TargetSid: S-1-5-32-544
+  domain:
+    EventID: [4728, 4756]
+    TargetSid|startswith: S-1-5-21-
+    TargetSid|endswith: ['-512', '-518', '-519']
+  condition: local or domain
+fields: [MemberSid, TargetUserName, SubjectUserName]
+level: high
+aegis:
+  headline: "Account {MemberSid} added to {TargetUserName} by {SubjectUserName} on {Computer}"
+  summary: An account was given administrator rights.
+  why: Administrators can change anything on the computer, including security settings. Attackers do this to keep control.
+  benign:
+    - An administrator granted these rights on purpose.
+    - The first account made during Windows setup is an administrator. The person adding it then ends in a dollar sign ($).
+  next_steps:
+    - Match the account ID (SID) to a user name and confirm the change was approved.
+    - Remove the account from the group if it was not.
+    - Check whether the account was created shortly before.
+  tests:
+    - name: added to local administrators
+      expect: match
+      events: [{channel: Security, event_id: 4732, fields: {TargetSid: S-1-5-32-544, TargetUserName: Administrators}}]
+    - name: added to domain administrators
+      expect: match
+      events: [{channel: Security, event_id: 4728, fields: {TargetSid: S-1-5-21-1-2-3-512}}]
+    - name: added to ordinary users
+      expect: no-match
+      events: [{channel: Security, event_id: 4732, fields: {TargetSid: S-1-5-32-545, TargetUserName: Users}}]
+    - name: removed from administrators
+      expect: no-match
+      events: [{channel: Security, event_id: 4733, fields: {TargetSid: S-1-5-32-544}}]

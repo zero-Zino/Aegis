@@ -1,0 +1,155 @@
+title: Service installed
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d01
+status: test
+description: A new Windows service was installed.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1543.003]
+logsource: {product: windows, service: system}
+detection:
+  selection:
+    EventID: 7045
+    Provider_Name: Service Control Manager
+  condition: selection
+fields: [ServiceName, ImagePath]
+level: low
+aegis:
+  headline: "Service {ServiceName} installed on {Computer}"
+  summary: A program was set up to run in the background, usually starting with Windows.
+  why: Services are a reliable way for harmful software to stay on a computer.
+  benign:
+    - Drivers, updates and many ordinary programs install services.
+  next_steps:
+    - Check that you recognize the name and program path.
+    - Look for software installed at the same time.
+  tests:
+    - name: service installed
+      expect: match
+      events: [{channel: System, event_id: 7045, provider: Service Control Manager, fields: {ServiceName: Demo, ImagePath: 'C:\Program Files\Demo\demo.exe'}}]
+    - name: service state changed
+      expect: no-match
+      events: [{channel: System, event_id: 7036, provider: Service Control Manager}]
+    - name: same event ID from another component
+      expect: no-match
+      events: [{channel: System, event_id: 7045, provider: Other}]
+---
+title: Service runs a script or temporary program
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d02
+status: test
+description: A new service starts a command interpreter or a program in a user-writable folder.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1543.003, attack.t1569.002]
+logsource: {product: windows, service: system}
+detection:
+  selection:
+    EventID: 7045
+    Provider_Name: Service Control Manager
+  interpreter:
+    ImagePath|contains: ['powershell', 'cmd.exe', '%COMSPEC%', 'mshta', 'rundll32', 'wscript', 'cscript']
+  folder:
+    ImagePath|contains: ['\Temp\', '\AppData\', '\Users\Public\', '\ADMIN$\']
+  condition: selection and (interpreter or folder)
+fields: [ServiceName, ImagePath]
+level: high
+aegis:
+  headline: "Unusual service {ServiceName} installed on {Computer}"
+  summary: A new background service runs a script tool, or a program from a folder where any user can place files.
+  why: Normal software rarely does this. Remote attack tools often do.
+  benign:
+    - Some remote management tools and older installers work this way.
+  next_steps:
+    - Read the program path in the evidence and find out what it is.
+    - Check who was signed in at that time.
+    - Scan the file, and stop the service if you cannot explain it.
+  tests:
+    - name: service runs PowerShell
+      expect: match
+      events: [{channel: System, event_id: 7045, provider: Service Control Manager, fields: {ServiceName: x, ImagePath: 'powershell.exe -File a.ps1'}}]
+    - name: service in a temporary folder
+      expect: match
+      events: [{channel: System, event_id: 7045, provider: Service Control Manager, fields: {ServiceName: x, ImagePath: 'C:\Windows\Temp\a.exe'}}]
+    - name: service in Program Files
+      expect: no-match
+      events: [{channel: System, event_id: 7045, provider: Service Control Manager, fields: {ServiceName: Demo, ImagePath: 'C:\Program Files\Demo\demo.exe'}}]
+    - name: folder that only looks similar
+      expect: no-match
+      events: [{channel: System, event_id: 7045, provider: Service Control Manager, fields: {ServiceName: Demo, ImagePath: 'C:\Program Files\Templates\demo.exe'}}]
+---
+title: Scheduled task created
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d03
+status: test
+description: A scheduled task was created outside the Microsoft folder, or runs a script or temporary program.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1053.005]
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 4698
+  microsoft:
+    TaskName|startswith: '\Microsoft\'
+  unusual:
+    TaskContent|contains: ['powershell', 'pwsh', 'cmd.exe', '%COMSPEC%', 'mshta', 'wscript', 'cscript', 'certutil', 'bitsadmin', '\AppData\', '\Users\Public\', '\Windows\Temp\', '%TEMP%', '%TMP%']
+  condition: selection and (not microsoft or unusual)
+fields: [TaskName, SubjectUserName]
+level: medium
+aegis:
+  headline: "Scheduled task {TaskName} created by {SubjectUserName} on {Computer}"
+  summary: A program was set to run automatically at certain times or events.
+  why: Scheduled tasks let harmful software start again after a restart.
+  benign:
+    - Browsers, updaters and backup tools create scheduled tasks.
+  next_steps:
+    - Read the task content in the evidence to see what it runs.
+    - Confirm that the program is one you installed.
+  tests:
+    - name: ordinary task created
+      expect: match
+      events: [{channel: Security, event_id: 4698, fields: {TaskName: '\Updater', SubjectUserName: jdoe}}]
+    - name: script hidden in the Microsoft folder
+      expect: match
+      events: [{channel: Security, event_id: 4698, fields: {TaskName: '\Microsoft\Windows\Update', TaskContent: '<Command>powershell.exe</Command>'}}]
+    - name: Microsoft task
+      expect: no-match
+      events: [{channel: Security, event_id: 4698, fields: {TaskName: '\Microsoft\Windows\Defrag'}}]
+    - name: task deleted
+      expect: no-match
+      events: [{channel: Security, event_id: 4699, fields: {TaskName: '\Updater'}}]
+---
+title: Scheduled task created in the Microsoft folder
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d06
+status: test
+description: A scheduled task was created in the folder Windows uses for its own tasks.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1053.005, attack.t1036.004]
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 4698
+  microsoft:
+    TaskName|startswith: '\Microsoft\'
+  unusual:
+    TaskContent|contains: ['powershell', 'pwsh', 'cmd.exe', '%COMSPEC%', 'mshta', 'wscript', 'cscript', 'certutil', 'bitsadmin', '\AppData\', '\Users\Public\', '\Windows\Temp\', '%TEMP%', '%TMP%']
+  condition: selection and microsoft and not unusual
+fields: [TaskName, SubjectUserName]
+level: low
+aegis:
+  headline: "Scheduled task {TaskName} created by {SubjectUserName} on {Computer}"
+  summary: A task was added to the folder that Windows uses for its own tasks.
+  why: Any administrator can create tasks there, so harmful software uses this folder to look like part of Windows.
+  benign:
+    - Windows updates and Microsoft programs add tasks here.
+  next_steps:
+    - Read the task content in the evidence and check that the program belongs to Microsoft.
+  tests:
+    - name: task in the Microsoft folder
+      expect: match
+      events: [{channel: Security, event_id: 4698, fields: {TaskName: '\Microsoft\Windows\Defrag', TaskContent: '<Command>defrag.exe</Command>'}}]
+    - name: task in another folder
+      expect: no-match
+      events: [{channel: Security, event_id: 4698, fields: {TaskName: '\Updater'}}]
+    - name: task deleted
+      expect: no-match
+      events: [{channel: Security, event_id: 4699, fields: {TaskName: '\Microsoft\Windows\Defrag'}}]

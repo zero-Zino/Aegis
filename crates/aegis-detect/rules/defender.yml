@@ -1,0 +1,68 @@
+title: Defender protection turned off
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0e01
+status: test
+description: Microsoft Defender real-time protection or scanning was disabled.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1562.001]
+logsource: {product: windows, service: windefend}
+detection:
+  selection:
+    EventID: [5001, 5010, 5012]
+  condition: selection
+level: high
+aegis:
+  headline: "Microsoft Defender protection turned off on {Computer}"
+  summary: Part of the built-in virus protection was switched off.
+  why: Attackers turn protection off before running harmful programs.
+  benign:
+    - Another antivirus product was installed, which turns Defender off.
+    - A user turned it off for a short time.
+  next_steps:
+    - Check that virus protection is on now.
+    - Look for programs that ran while it was off.
+  tests:
+    - name: real-time protection disabled
+      expect: match
+      events: [{channel: Microsoft-Windows-Windows Defender/Operational, event_id: 5001}]
+    - name: real-time protection enabled
+      expect: no-match
+      events: [{channel: Microsoft-Windows-Windows Defender/Operational, event_id: 5000}]
+    - name: same event ID in another log
+      expect: no-match
+      events: [{channel: System, event_id: 5001}]
+---
+title: Defender found harmful software
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0e02
+status: test
+description: Microsoft Defender detected malware or unwanted software.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1204]
+logsource: {product: windows, service: windefend}
+detection:
+  selection:
+    EventID: [1006, 1116]
+  condition: selection
+fields: ['Threat Name', Path]
+level: high
+aegis:
+  headline: "Defender found {Threat Name} on {Computer}"
+  summary: The built-in virus protection found a file it considers harmful or unwanted.
+  why: Something harmful reached this computer. Finding it does not prove that it was removed or never ran.
+  benign:
+    - Some administration and license tools are flagged although they were installed on purpose.
+  next_steps:
+    - Check in Defender's history whether the file was removed or allowed.
+    - Find out how it arrived, such as by email, download or USB drive.
+    - Run a full scan.
+  tests:
+    - name: threat found
+      expect: match
+      events: [{channel: Microsoft-Windows-Windows Defender/Operational, event_id: 1116, fields: {Threat Name: 'Trojan:Win32/Demo'}}]
+    - name: scan finished
+      expect: no-match
+      events: [{channel: Microsoft-Windows-Windows Defender/Operational, event_id: 1001}]
+    - name: definitions updated
+      expect: no-match
+      events: [{channel: Microsoft-Windows-Windows Defender/Operational, event_id: 2000}]

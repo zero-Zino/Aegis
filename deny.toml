@@ -1,0 +1,35 @@
+[graph]
+targets = ["x86_64-pc-windows-msvc"]
+
+[licenses]
+# Permissive licences only. Review any addition: GPL/AGPL code is not allowed.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+unused-allowed-license = "allow"
+# Tauri needs these five. MPL-2.0 covers only their own files, which Aegis does
+# not change; the package lists where to get their source. Approved 2026-12-31.
+exceptions = [
+    { allow = ["MPL-2.0"], crate = "cssparser" },
+    { allow = ["MPL-2.0"], crate = "cssparser-macros" },
+    { allow = ["MPL-2.0"], crate = "dtoa-short" },
+    { allow = ["MPL-2.0"], crate = "option-ext" },
+    { allow = ["MPL-2.0"], crate = "selectors" },
+]
+# Studio's licence is undecided, and it is never published to crates.io.
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

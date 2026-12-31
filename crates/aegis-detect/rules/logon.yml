@@ -1,0 +1,170 @@
+title: Failed sign-in
+name: aegis_failed_logon
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0c01
+status: test
+description: One failed sign-in. Only used by the rules that count them.
+author: Aegis contributors
+date: 2026-12-31
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 4625
+  condition: selection
+fields: [TargetUserName, IpAddress, LogonType]
+level: informational
+---
+title: Successful remote sign-in
+name: aegis_remote_logon
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0c02
+status: test
+description: One successful network or Remote Desktop sign-in. Only used by other rules.
+author: Aegis contributors
+date: 2026-12-31
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 4624
+    LogonType: [3, 10]
+  condition: selection
+fields: [TargetUserName, IpAddress, LogonType]
+level: informational
+---
+title: Many failed sign-ins for one account
+name: aegis_password_guessing
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0c03
+status: test
+description: At least 10 failed sign-ins for the same account within 5 minutes.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1110.001]
+correlation:
+  type: event_count
+  rules: [aegis_failed_logon]
+  group-by: [TargetUserName, Computer]
+  timespan: 5m
+  condition: {gte: 10}
+level: medium
+aegis:
+  headline: "Many failed sign-ins for {TargetUserName} on {Computer}"
+  summary: Somebody or something tried the wrong password for this account at least 10 times in 5 minutes.
+  why: This is what password guessing looks like.
+  benign:
+    - A saved password is out of date, for example in a mapped drive, service or phone.
+    - The user forgot their password.
+  next_steps:
+    - Check the source address in the evidence. An address outside your network is a strong warning sign.
+    - Check whether a successful sign-in followed.
+    - Make sure Remote Desktop is not reachable from the internet.
+  tests:
+    - name: ten failures in ten seconds
+      expect: match
+      events: [{channel: Security, event_id: 4625, repeat: 10, fields: {TargetUserName: jdoe, IpAddress: 203.0.113.9}}]
+    - name: the same account in upper and lower case
+      expect: match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 5, fields: {TargetUserName: jdoe}}
+        - {channel: Security, event_id: 4625, repeat: 5, offset: 5, fields: {TargetUserName: JDoe}}
+    - name: nine failures
+      expect: no-match
+      events: [{channel: Security, event_id: 4625, repeat: 9, fields: {TargetUserName: jdoe}}]
+    - name: ten failures spread over two accounts
+      expect: no-match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 5, fields: {TargetUserName: jdoe}}
+        - {channel: Security, event_id: 4625, repeat: 5, fields: {TargetUserName: asmith}}
+    - name: ten failures over a long time
+      expect: no-match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 5, fields: {TargetUserName: jdoe}}
+        - {channel: Security, event_id: 4625, repeat: 5, offset: 3600, fields: {TargetUserName: jdoe}}
+---
+title: Failed sign-ins for many accounts from one address
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0c04
+status: test
+description: One address failed to sign in to at least 8 different accounts within 10 minutes.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1110.003]
+correlation:
+  type: value_count
+  rules: [aegis_failed_logon]
+  group-by: [IpAddress, Computer]
+  timespan: 10m
+  condition: {field: TargetUserName, gte: 8}
+level: high
+aegis:
+  headline: "One address ({IpAddress}) tried many accounts on {Computer}"
+  summary: The same address tried to sign in to at least 8 different accounts in 10 minutes and failed.
+  why: Attackers try one common password against many accounts to avoid locking any of them.
+  benign:
+    - A shared server, proxy or security scanner signs in for many people.
+  next_steps:
+    - Find out which device uses this address.
+    - Block the address if it is outside your network.
+    - Check whether any of these accounts signed in successfully afterwards.
+  tests:
+    - name: eight accounts from one address
+      expect: match
+      events:
+        - {channel: Security, event_id: 4625, offset: 1, fields: {TargetUserName: u1, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 2, fields: {TargetUserName: u2, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 3, fields: {TargetUserName: u3, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 4, fields: {TargetUserName: u4, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 5, fields: {TargetUserName: u5, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 6, fields: {TargetUserName: u6, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 7, fields: {TargetUserName: u7, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, offset: 8, fields: {TargetUserName: u8, IpAddress: 203.0.113.9}}
+    - name: many failures for one account
+      expect: no-match
+      events: [{channel: Security, event_id: 4625, repeat: 20, fields: {TargetUserName: u1, IpAddress: 203.0.113.9}}]
+    - name: two accounts
+      expect: no-match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 5, fields: {TargetUserName: u1, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4625, repeat: 5, fields: {TargetUserName: u2, IpAddress: 203.0.113.9}}
+---
+title: Successful sign-in after many failures
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0c05
+status: test
+description: Password guessing against an account was followed by a successful remote sign-in.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1110.001, attack.t1078]
+correlation:
+  type: temporal_ordered
+  rules: [aegis_password_guessing, aegis_remote_logon]
+  group-by: [TargetUserName, Computer]
+  timespan: 15m
+level: critical
+aegis:
+  headline: "{TargetUserName} signed in after many failures on {Computer}"
+  summary: After many wrong passwords, somebody signed in to this account from another computer.
+  why: The guessing may have worked. If so, somebody else is using this account.
+  benign:
+    - The user forgot their password and then remembered it.
+    - A saved password was corrected.
+  next_steps:
+    - Contact the user through another channel and ask whether it was them.
+    - If not, disable the account, change its password and end its sessions.
+    - Review everything this account did afterwards.
+  tests:
+    - name: failures then success
+      expect: match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 12, fields: {TargetUserName: jdoe, IpAddress: 203.0.113.9}}
+        - {channel: Security, event_id: 4624, offset: 60, fields: {TargetUserName: jdoe, LogonType: "10", IpAddress: 203.0.113.9}}
+    - name: two failures then success
+      expect: no-match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 2, fields: {TargetUserName: jdoe}}
+        - {channel: Security, event_id: 4624, offset: 60, fields: {TargetUserName: jdoe, LogonType: "10"}}
+    - name: success before the failures
+      expect: no-match
+      events:
+        - {channel: Security, event_id: 4624, fields: {TargetUserName: jdoe, LogonType: "10"}}
+        - {channel: Security, event_id: 4625, offset: 60, repeat: 12, fields: {TargetUserName: jdoe}}
+    - name: another account signs in
+      expect: no-match
+      events:
+        - {channel: Security, event_id: 4625, repeat: 12, fields: {TargetUserName: jdoe}}
+        - {channel: Security, event_id: 4624, offset: 60, fields: {TargetUserName: asmith, LogonType: "10"}}

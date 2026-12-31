@@ -1,0 +1,161 @@
+title: Encoded PowerShell command
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0f01
+status: test
+description: PowerShell was started with a Base64-encoded command.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1059.001, attack.t1027.010]
+logsource: {product: windows, category: process_creation}
+detection:
+  image:
+    Image|endswith: ['\powershell.exe', '\pwsh.exe']
+  # Any shortened form of -EncodedCommand, or its -ec alias, then Base64 text.
+  # PowerShell also accepts quotes, long dashes and a colon.
+  encoded:
+    CommandLine|re: '(?i)[\s"''][-/\x{2013}\x{2014}\x{2015}](e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)["'']?(\s+|:\s*)["'']?[A-Za-z0-9+/=]{16,}'
+  condition: image and encoded
+fields: [CommandLine, User]
+level: high
+aegis:
+  headline: "{User} ran an encoded PowerShell command on {Computer}"
+  summary: PowerShell ran a command that was written in a form people cannot read directly.
+  why: Encoding hides what a command does from people and simple security checks.
+  benign:
+    - Management, backup and deployment tools encode commands to avoid quoting problems.
+  next_steps:
+    - Decode the Base64 text (UTF-16) without running it, and read what it does.
+    - Check which program started PowerShell.
+  tests:
+    - name: encoded command
+      expect: match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell.exe -NoP -enc VwByAGkAdABlAC0ASABvAHMAdAA='}}]
+    - name: encoded command recorded by Sysmon
+      expect: match
+      events: [{channel: Microsoft-Windows-Sysmon/Operational, event_id: 1, fields: {Image: 'C:\Program Files\PowerShell\7\pwsh.exe', CommandLine: 'pwsh -EncodedCommand VwByAGkAdABlAC0ASABvAHMAdAA='}}]
+    - name: long dash
+      expect: match
+      events: [{channel: Microsoft-Windows-Sysmon/Operational, event_id: 1, fields: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell –enc VwByAGkAdABlAC0ASABvAHMAdAA='}}]
+    - name: quoted switch
+      expect: match
+      events: [{channel: Microsoft-Windows-Sysmon/Operational, event_id: 1, fields: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell "-enc" VwByAGkAdABlAC0ASABvAHMAdAA='}}]
+    - name: colon
+      expect: match
+      events: [{channel: Microsoft-Windows-Sysmon/Operational, event_id: 1, fields: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell -enc:VwByAGkAdABlAC0ASABvAHMAdAA='}}]
+    - name: ordinary script
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell.exe -ExecutionPolicy RemoteSigned -File C:\Scripts\backup.ps1'}}]
+    - name: another program with a similar option
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Tools\tool.exe', CommandLine: 'tool.exe -enc VwByAGkAdABlAC0ASABvAHMAdAA='}}]
+---
+title: Program run from a temporary folder
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0f02
+status: test
+description: An executable started from a temporary or public folder.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1204.002]
+logsource: {product: windows, category: process_creation}
+detection:
+  selection:
+    Image|contains: ['\AppData\Local\Temp\', '\Windows\Temp\', '\Users\Public\']
+  condition: selection
+fields: [Image, User]
+level: medium
+aegis:
+  headline: "{User} ran {Image} on {Computer}"
+  summary: A program started from a folder meant for temporary or shared files.
+  why: Downloads and email attachments often run from here, including harmful ones.
+  benign:
+    - Installers and updaters unpack themselves into temporary folders.
+  next_steps:
+    - Check whether software was being installed at this time.
+    - Scan the file if it still exists.
+  tests:
+    - name: program in the user's temporary folder
+      expect: match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Users\jdoe\AppData\Local\Temp\a.exe'}}]
+    - name: installed program
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Program Files\Demo\demo.exe'}}]
+    - name: program that only mentions a temporary folder
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Windows\explorer.exe', CommandLine: 'explorer.exe C:\Windows\Temp\'}}]
+---
+title: Office program started a script tool
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0f03
+status: test
+description: Word, Excel, PowerPoint or Outlook started a command interpreter.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1204.002, attack.t1059]
+logsource: {product: windows, category: process_creation}
+detection:
+  selection:
+    ParentImage|endswith: ['\winword.exe', '\excel.exe', '\powerpnt.exe', '\outlook.exe', '\msaccess.exe']
+    Image|endswith: ['\cmd.exe', '\powershell.exe', '\pwsh.exe', '\wscript.exe', '\cscript.exe', '\mshta.exe', '\rundll32.exe', '\regsvr32.exe']
+  condition: selection
+fields: [ParentImage, Image, User]
+level: high
+aegis:
+  headline: "An Office program started {Image} for {User} on {Computer}"
+  summary: A document or email program started a tool that runs commands.
+  why: Harmful documents use this to take control of a computer.
+  benign:
+    - A business macro or add-in runs a script.
+  next_steps:
+    - Ask the user which document or email they had open.
+    - Keep that file for inspection and do not open it again.
+    - Look for new programs, tasks or services created afterwards.
+  tests:
+    - name: Word starts PowerShell
+      expect: match
+      events: [{channel: Security, event_id: 4688, fields: {ParentProcessName: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE', NewProcessName: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'}}]
+    - name: Word starts a print helper
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {ParentProcessName: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE', NewProcessName: 'C:\Windows\splwow64.exe'}}]
+    - name: Explorer starts PowerShell
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {ParentProcessName: 'C:\Windows\explorer.exe', NewProcessName: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'}}]
+---
+title: Backup copies deleted
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0f04
+status: test
+description: Windows shadow copies or recovery options were removed from the command line.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1490]
+logsource: {product: windows, category: process_creation}
+detection:
+  vssadmin:
+    Image|endswith: '\vssadmin.exe'
+    CommandLine|contains|all: ['delete', 'shadows']
+  wmic:
+    Image|endswith: '\wmic.exe'
+    CommandLine|contains|all: ['shadowcopy', 'delete']
+  bcdedit:
+    Image|endswith: '\bcdedit.exe'
+    CommandLine|contains|all: ['recoveryenabled', 'no']
+  condition: vssadmin or wmic or bcdedit
+fields: [CommandLine, User]
+level: critical
+aegis:
+  headline: "{User} deleted Windows recovery data on {Computer}"
+  summary: The restore points Windows keeps, or its automatic recovery, were removed.
+  why: Ransomware does this just before encrypting files so they cannot be restored.
+  benign:
+    - Backup software or an administrator freed disk space.
+  next_steps:
+    - If files are becoming unreadable, disconnect this computer from the network now.
+    - Confirm that you have a recent backup stored elsewhere.
+    - Find out which program ran this command.
+  tests:
+    - name: shadow copies deleted
+      expect: match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Windows\System32\vssadmin.exe', CommandLine: 'vssadmin delete shadows /all /quiet'}}]
+    - name: shadow copies listed
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Windows\System32\vssadmin.exe', CommandLine: 'vssadmin list shadows'}}]
+    - name: boot settings listed
+      expect: no-match
+      events: [{channel: Security, event_id: 4688, fields: {NewProcessName: 'C:\Windows\System32\bcdedit.exe', CommandLine: 'bcdedit /enum'}}]

@@ -1,0 +1,15 @@
+{
+  "identifier": "main",
+  "description": "What the screens may ask of Rust: Studio's own commands, and nothing about files, shell or network.",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "allow-view",
+    "allow-act",
+    "allow-rows",
+    "allow-finding",
+    "allow-timeline",
+    "allow-coverage",
+    "allow-history"
+  ]
+}

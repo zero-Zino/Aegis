@@ -1,0 +1,105 @@
+title: Security log cleared
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0a01
+status: test
+description: The Windows Security log was cleared.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1070.001]
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+fields: [SubjectUserName]
+level: high
+aegis:
+  headline: "Security log cleared by {SubjectUserName} on {Computer}"
+  summary: Someone erased the Windows Security log on this computer.
+  why: Attackers clear this log to hide what they did. Earlier events are gone, so this report cannot cover them.
+  benign:
+    - An administrator cleared the log during maintenance or before testing.
+  next_steps:
+    - Ask the named user whether and why they cleared the log.
+    - Look for copies of the log in backups or a central log server.
+    - Review what happened on this computer shortly before this time.
+  tests:
+    - name: security log cleared
+      expect: match
+      events: [{channel: Security, event_id: 1102, fields: {SubjectUserName: jdoe}}]
+    - name: another security event
+      expect: no-match
+      events: [{channel: Security, event_id: 1100}]
+    - name: same event ID in another log
+      expect: no-match
+      events: [{channel: Application, event_id: 1102}]
+---
+title: Windows event log cleared
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0a02
+status: test
+description: A Windows log other than Security was cleared.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1070.001]
+logsource: {product: windows, service: system}
+detection:
+  selection:
+    EventID: 104
+    Provider_Name: Microsoft-Windows-Eventlog
+  condition: selection
+fields: [SubjectUserName]
+level: medium
+aegis:
+  headline: "An event log was cleared by {SubjectUserName} on {Computer}"
+  summary: Someone erased one of the Windows event logs.
+  why: Clearing logs removes evidence. It is less common than it sounds, even for administrators.
+  benign:
+    - Maintenance scripts and some troubleshooting guides clear logs.
+  next_steps:
+    - Check in the evidence which log was cleared and who did it.
+    - Look for other findings around the same time.
+  tests:
+    - name: system log cleared
+      expect: match
+      events: [{channel: System, event_id: 104, provider: Microsoft-Windows-Eventlog}]
+    - name: same event ID from another component
+      expect: no-match
+      events: [{channel: System, event_id: 104, provider: Contoso-Driver}]
+    - name: log service started
+      expect: no-match
+      events: [{channel: System, event_id: 6005, provider: EventLog}]
+---
+title: Audit policy changed
+id: 5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0a03
+status: test
+description: Success or failure auditing was removed from a category.
+author: Aegis contributors
+date: 2026-12-31
+tags: [attack.t1562.002]
+logsource: {product: windows, service: security}
+detection:
+  selection:
+    EventID: 4719
+    # %%8448 = success removed, %%8450 = failure removed
+    AuditPolicyChanges|contains: ['%%8448', '%%8450']
+  condition: selection
+fields: [SubjectUserName]
+level: medium
+aegis:
+  headline: "Security auditing reduced by {SubjectUserName} on {Computer}"
+  summary: Windows was told to stop recording some security events.
+  why: Attackers turn off auditing so later actions leave no trace. It also creates blind spots for this report.
+  benign:
+    - Group Policy or an administrator changed the audit settings on purpose.
+  next_steps:
+    - Compare the current audit policy with the one you expect.
+    - Ask the named user, or check recent Group Policy changes.
+  tests:
+    - name: success auditing removed
+      expect: match
+      events: [{channel: Security, event_id: 4719, fields: {AuditPolicyChanges: "%%8448", SubjectUserName: jdoe}}]
+    - name: auditing added
+      expect: no-match
+      events: [{channel: Security, event_id: 4719, fields: {AuditPolicyChanges: "%%8449"}}]
+    - name: another policy event
+      expect: no-match
+      events: [{channel: Security, event_id: 4739, fields: {AuditPolicyChanges: "%%8448"}}]

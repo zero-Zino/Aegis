@@ -1,0 +1,28 @@
+/target/
+*.evtx
+!crates/aegis-sdk/tests/fixtures/*.evtx
+*.aegis-case.json
+# Working files of the design tool. The chosen direction is kept in surfaces/.
+/.impeccable/*
+!/.impeccable/surfaces/
+!/.impeccable/design.json
+
+# Output of the demo commands in the README
+/demo-logs/
+/demo.html
+
+# Secrets and signing keys
+.env
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Private backups, editor and Windows files
+*.bundle
+*.log
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

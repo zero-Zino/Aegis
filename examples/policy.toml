@@ -1,0 +1,31 @@
+# Example Aegis policy. Every setting is optional. See docs/POLICY.md.
+version = 1
+
+# Findings below this level are counted but not listed.
+minimum_severity = "low"
+
+# Replaces likely passwords and keys with a mask. Some can be missed.
+mask_secrets = true
+
+# Your own Sigma rules: files or folders, relative to this file.
+rules = ["rules"]
+
+# Rules to leave out, by ID. "aegis rules" lists the IDs.
+# disabled_rules = ["5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d01"]
+
+# A different severity for a rule. Here: "Service installed" is always medium.
+[severity]
+"5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d01" = "medium"
+
+# Accepted activity. Matching findings stay in the report, listed separately,
+# and return to the main list once the date has passed.
+[[suppress]]
+rule = "5c1b1c4e-6a55-4a0b-9a0e-3f3a5f1d0d01"
+match = { ServiceName = "ExampleBackupAgent" }
+reason = "Backup software installed by IT"
+approved_by = "Name of the approver"
+expires = "2027-06-30"
+
+# [limits]
+# max_events = 10000000
+# max_seconds = 3600

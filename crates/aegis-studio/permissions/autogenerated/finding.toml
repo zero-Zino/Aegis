@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-finding"
+description = "Enables the finding command without any pre-configured scope."
+commands.allow = ["finding"]
+
+[[permission]]
+identifier = "deny-finding"
+description = "Denies the finding command without any pre-configured scope."
+commands.deny = ["finding"]

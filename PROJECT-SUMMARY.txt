@@ -1,0 +1,114 @@
+AEGIS - PROJECT SUMMARY
+Version 0.1.0, 31 December 2026
+
+
+1. WHAT AEGIS IS
+
+Aegis is an offline tool that helps review Windows logs. You open a log, Aegis
+shows what deserves attention, why, and the evidence. You record a decision for
+each finding and export a report.
+
+It is made for IT support people and security analysts. It only reads files. It
+does not monitor computers, block anything or replace antivirus.
+
+
+2. WHAT WAS BUILT
+
+Rust workspace with five parts
+  aegis-core     Shared types
+  aegis-detect   Rule loading and matching (uses RSigma)
+  aegis-sdk      Public API for other Rust programs
+  aegis-cli      The "aegis" command: scan, review, report, verify, rules,
+                 validate, demo
+  aegis-studio   Desktop application
+
+Main features
+  - Reads .evtx, .jsonl and .ndjson files, many files or folders at once
+  - 18 built-in rules in Sigma format, with MITRE ATT&CK references
+  - Rules that combine several events, such as a sign-in after many failures
+  - Plain explanations, next steps, harmless causes and evidence
+  - Decisions: suspicious, expected, needs follow-up, each with a note
+  - HTML, CSV and JSON reports
+  - Coverage screen that shows what could not be checked
+  - Policies: accepted activity with a reason, an approver and an expiry date
+  - Your own Sigma rules, with tests inside the rule file
+  - Case history that reveals casual or accidental edits
+  - Likely passwords and keys are masked by default
+  - Exit codes for automation
+  - Synthetic sample logs for the demonstration
+
+
+3. HOW IT WAS DONE
+
+  1. Agreed on the product, the first user and the architecture.
+  2. Built the Rust engine, SDK, command line and a first Studio with egui.
+  3. Added features for organizations: policies, own rules, multi-event rules,
+     case history, CSV export and automation.
+  4. Did two security reviews and fixed the problems they found.
+  5. Checked a real Windows PC for false alarms, with its owner's permission.
+     No data from that check is in this project.
+  6. Wrote the product description and chose a new look for Studio.
+  7. Proved that Tauri could replace egui: licences, network, speed, cancelling.
+  8. Built the new Studio, called "Sticker laptop": stickers for severity, a
+     ghost with a command-prompt face, and a terminal-style work area. It has
+     dark and light themes, works with the keyboard and adapts to small windows.
+  9. Compared both versions feature by feature, then removed the egui version.
+ 10. Wrote the documentation, screen tests and packaging script.
+
+
+4. MAIN DECISIONS
+
+  - Rust for everything except Studio's screens, which are HTML, CSS and plain
+    JavaScript. This is an approved exception for the design.
+  - No network, no telemetry, no database, no command execution.
+  - SDK and command line under MIT or Apache-2.0.
+  - Permissive dependencies only, plus five named MPL-2.0 packages that Tauri
+    needs.
+  - Honest wording: Aegis never claims to detect everything.
+
+
+5. TEST RESULTS (31 December 2026, on one Windows 11 PC)
+
+  Rust tests                        64 passed, 0 failed
+  Lint, format, licence checks      passed
+  Tests of the real Studio window   88 passed
+  Compromised sample                12 findings
+  Clean sample                      0 findings
+  Mixed log, 100,000 events         14 findings, about 2.4 seconds in Studio
+  Studio and command line           same number of findings
+  Network check                     no connections seen in two 25-second starts
+  Studio program size               16 MB (23 MB with egui)
+  Studio memory, 100,000 events     about 280 MB
+
+
+6. KNOWN LIMITS
+
+  - Nobody outside the project has tried it yet.
+  - The rules were tested on made-up logs, one public sample and one real PC.
+    Detection quality in general has not been measured.
+  - One early screen test stalled. It did not happen again in 11 more runs, and
+    the cause is not proven.
+  - Dropping files onto the window has only been tested in code, not by hand.
+  - Studio needs Microsoft Edge WebView2, which some Windows 10 PCs lack.
+  - Builds are not signed, so Windows may show a warning.
+
+
+7. STILL TO DECIDE OR DO
+
+  [ ] Studio's licence
+  [ ] Code signing
+  [ ] Check whether the name "Aegis" is free to use
+  [ ] Add the licence texts that 9 bundled packages do not include
+  [ ] Let 3 to 5 IT support people try the sample case
+  [x] Merge the branch "studio-tauri" into "main"
+  [ ] Push to GitHub
+
+
+8. HOW TO RUN IT
+
+  Studio         cargo run --release -p aegis-studio
+  Command line   cargo run --release -p aegis-cli -- --help
+  Tests          cargo test --workspace
+  Portable ZIP   scripts\package.ps1
+
+The README has the full instructions.

@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T18:18:22Z",
+  "title": "Design System: Aegis Studio",
+  "extensions": {
+    "colorMeta": {
+      "lid": {
+        "role": "neutral",
+        "displayName": "Lid",
+        "canonical": "#1a1c22",
+        "tonalRamp": [
+          "#050607",
+          "#0a0b0e",
+          "#101114",
+          "#15161b",
+          "#1a1c22",
+          "#5f6064",
+          "#a3a4a7",
+          "#e4e4e4"
+        ]
+      },
+      "lid-ink": {
+        "role": "neutral",
+        "displayName": "Lid Ink",
+        "canonical": "#f3f4f8",
+        "tonalRamp": [
+          "#313132",
+          "#616263",
+          "#929295",
+          "#c2c3c6",
+          "#f3f4f8",
+          "#f7f7fa",
+          "#fafbfc",
+          "#fefefe"
+        ]
+      },
+      "lid-soft": {
+        "role": "neutral",
+        "displayName": "Lid Soft",
+        "canonical": "#b4b9c8",
+        "tonalRamp": [
+          "#242528",
+          "#484a50",
+          "#6c6f78",
+          "#9094a0",
+          "#b4b9c8",
+          "#caced8",
+          "#e1e3e9",
+          "#f6f7f8"
+        ]
+      },
+      "hot-pink": {
+        "role": "primary",
+        "displayName": "Hot Pink",
+        "canonical": "#ff4fa0",
+        "tonalRamp": [
+          "#331020",
+          "#662040",
+          "#992f60",
+          "#cc3f80",
+          "#ff4fa0",
+          "#ff84bc",
+          "#ffb9d9",
+          "#ffeaf4"
+        ]
+      },
+      "hot-pink-ink": {
+        "role": "primary",
+        "displayName": "Hot Pink Ink",
+        "canonical": "#25000f",
+        "tonalRamp": [
+          "#070003",
+          "#0f0006",
+          "#160009",
+          "#1e000c",
+          "#25000f",
+          "#664c57",
+          "#a8999f",
+          "#e5e0e2"
+        ]
+      },
+      "prompt-green": {
+        "role": "secondary",
+        "displayName": "Prompt Green",
+        "canonical": "#63e695",
+        "tonalRamp": [
+          "#142e1e",
+          "#285c3c",
+          "#3b8a59",
+          "#4fb877",
+          "#63e695",
+          "#92eeb5",
+          "#c1f5d5",
+          "#ecfcf2"
+        ]
+      },
+      "critical-red": {
+        "role": "tertiary",
+        "displayName": "Critical Red",
+        "canonical": "#ff4d2e",
+        "tonalRamp": [
+          "#330f09",
+          "#661f12",
+          "#992e1c",
+          "#cc3e25",
+          "#ff4d2e",
+          "#ff826d",
+          "#ffb8ab",
+          "#ffeae6"
+        ]
+      },
+      "high-yellow": {
+        "role": "tertiary",
+        "displayName": "High Yellow",
+        "canonical": "#ffd21f",
+        "tonalRamp": [
+          "#332a06",
+          "#66540c",
+          "#997e13",
+          "#cca819",
+          "#ffd21f",
+          "#ffe062",
+          "#ffeda5",
+          "#fffae4"
+        ]
+      },
+      "medium-cyan": {
+        "role": "tertiary",
+        "displayName": "Medium Cyan",
+        "canonical": "#28d7e8",
+        "tonalRamp": [
+          "#082b2e",
+          "#10565d",
+          "#18818b",
+          "#20acba",
+          "#28d7e8",
+          "#68e3ef",
+          "#a9eff6",
+          "#e5fafc"
+        ]
+      },
+      "low-violet": {
+        "role": "tertiary",
+        "displayName": "Low Violet",
+        "canonical": "#b9a5ff",
+        "tonalRamp": [
+          "#252133",
+          "#4a4266",
+          "#6f6399",
+          "#9484cc",
+          "#b9a5ff",
+          "#cec0ff",
+          "#e3dbff",
+          "#f7f4ff"
+        ]
+      },
+      "informational-grey": {
+        "role": "tertiary",
+        "displayName": "Informational Grey",
+        "canonical": "#c4c9d6",
+        "tonalRamp": [
+          "#27282b",
+          "#4e5056",
+          "#767980",
+          "#9da1ab",
+          "#c4c9d6",
+          "#d6d9e2",
+          "#e7e9ef",
+          "#f8f9fa"
+        ]
+      },
+      "terminal-dark": {
+        "role": "neutral",
+        "displayName": "Terminal Dark",
+        "canonical": "#0d0f13",
+        "tonalRamp": [
+          "#030304",
+          "#050608",
+          "#08090b",
+          "#0a0c0f",
+          "#0d0f13",
+          "#56575a",
+          "#9e9fa1",
+          "#e2e2e3"
+        ]
+      },
+      "terminal-light": {
+        "role": "neutral",
+        "displayName": "Terminal Light",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#333333",
+          "#666666",
+          "#999999",
+          "#cccccc",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink Dark",
+        "canonical": "#eceef4",
+        "tonalRamp": [
+          "#2f3031",
+          "#5e5f62",
+          "#8e8f92",
+          "#bdbec3",
+          "#eceef4",
+          "#f2f3f7",
+          "#f7f8fb",
+          "#fdfdfe"
+        ]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Ink Light",
+        "canonical": "#1a1c22",
+        "tonalRamp": [
+          "#050607",
+          "#0a0b0e",
+          "#101114",
+          "#15161b",
+          "#1a1c22",
+          "#5f6064",
+          "#a3a4a7",
+          "#e4e4e4"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Shell",
+        "canonical": "#050805",
+        "tonalRamp": [
+          "#010201",
+          "#020302",
+          "#030503",
+          "#040604",
+          "#050805",
+          "#505250",
+          "#9b9c9b",
+          "#e1e1e1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Title of a whole screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The open finding and page sections."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanations and controls."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Evidence, times and the readout."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sticker",
+        "value": "drop-shadow(0 2px 4px #0007)",
+        "purpose": "Stickers on the lid."
+      },
+      {
+        "name": "dialog",
+        "value": "0 18px 50px #0008",
+        "purpose": "The question dialog."
+      }
+    ],
+    "motion": [
+      {
+        "name": "stick",
+        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Stickers appear once."
+      },
+      {
+        "name": "hover",
+        "value": "120ms ease-out",
+        "purpose": "Buttons."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "strip",
+        "value": "1120px"
+      },
+      {
+        "name": "stack",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action of a view.",
+      "html": "<button class=\"ds-primary\">Record decision</button>",
+      "css": ".ds-primary{font:500 15px/1.5 Rubik,'Segoe UI',sans-serif;min-height:36px;padding:6px 14px;border-radius:7px;border:1.5px solid #ff4fa0;background:#ff4fa0;color:#25000f;font-weight:700}.ds-primary:hover{background:#ff76b6}.ds-primary:active{background:#ff4fa0}.ds-primary:focus-visible{outline:2px solid #ff8cc2;outline-offset:2px}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Every other action.",
+      "html": "<button class=\"ds-button\">Save as…</button>",
+      "css": ".ds-button{font:500 15px/1.5 Rubik,'Segoe UI',sans-serif;min-height:36px;padding:6px 14px;border-radius:7px;border:1.5px solid #6c7386;background:#0d0f13;color:#eceef4}.ds-button:hover{background:#1b1e26;border-color:#eceef4}.ds-button:active{background:#35162a}.ds-button:focus-visible{outline:2px solid #ff8cc2;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "Search, names and notes.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search names, addresses, commands\">",
+      "css": ".ds-input{font:500 15px/1.5 Rubik,'Segoe UI',sans-serif;min-height:36px;padding:6px 14px;border-radius:7px;width:280px;border:1.5px solid #6c7386;background:#0d0f13;color:#eceef4}.ds-input:focus-visible{outline:2px solid #ff8cc2;outline-offset:2px}"
+    },
+    {
+      "name": "Severity Sticker",
+      "kind": "custom",
+      "description": "A count on the lid, in the severity's own shape.",
+      "html": "<svg class=\"ds-sticker\" viewBox=\"-4 -4 108 108\"><path d=\"M50 8L95 90H5z\"/><text x=\"50\" y=\"74\">5</text></svg>",
+      "css": ".ds-sticker{width:96px;rotate:2deg;filter:drop-shadow(0 2px 4px #0007)}.ds-sticker path{fill:#ffd21f;stroke:#fff;stroke-width:4.5;stroke-linejoin:round}.ds-sticker text{font:700 28px 'Spline Sans Mono',Consolas,monospace;text-anchor:middle;fill:#160a05}"
+    },
+    {
+      "name": "Evidence",
+      "kind": "card",
+      "refersTo": "evidence",
+      "description": "One event, always on a dark shell.",
+      "html": "<div class=\"ds-shell\"><b>IpAddress:</b> 203.0.113.45<br><b>LogonType:</b> 10</div>",
+      "css": ".ds-shell{font:400 13.5px/1.55 'Spline Sans Mono',Consolas,monospace;padding:10px 12px;border:1px solid #21402c;border-radius:8px;background:#050805;color:#e3efe6}.ds-shell b{color:#63e695;font-weight:400}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sticker Laptop",
+    "overview": "The left side is the lid of a hacker's laptop: a wordmark sticker, one die-cut sticker for each severity and a pixel ghost whose face is a command prompt. It says how serious the case is and what could not be checked. The right side is the terminal, where the work happens.\n\nThe playful part stays on the lid. The terminal is plain, dense and quiet, because people read evidence there. The user asked for \"a hacker look but a little bit playful\", and then for less play and more hacker.",
+    "keyCharacteristics": [
+      "Stickers for the summary, a terminal for the work",
+      "One action colour, hot pink",
+      "Shape and word beside every severity colour",
+      "Code-style type for headings and data, a plain sans for explanations"
+    ],
+    "rules": [
+      {
+        "name": "The Shape Rule",
+        "body": "Severity is never colour alone: star, triangle, circle, pill, square, with the word nearby.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Pink Rule",
+        "body": "One hot pink button is offered at a time in each area. The others are outlined.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep play on the lid and the work area plain.",
+      "Do say what could not be checked wherever a result is shown.",
+      "Do keep text contrast at 4.5 to 1 or better in both themes.",
+      "Do run `scripts/screens/run.mjs` after changing a screen."
+    ],
+    "donts": [
+      "Don't use a severity colour for anything except severity, a gap or a warning.",
+      "Don't suggest that no findings means safe.",
+      "Don't load fonts, pictures or scripts from outside the program.",
+      "Don't put glow, scan lines or falling code behind text."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "1c81291de1c599069cbf54784363a5d0d147a8302e23fb2657b62c819fa1e753"
+  }
+}
