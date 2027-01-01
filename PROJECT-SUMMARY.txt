@@ -1,5 +1,5 @@
 AEGIS - PROJECT SUMMARY
-Version 0.1.0, 31 December 2026
+Version 0.0.3, 31 December 2026
 
 
 1. WHAT AEGIS IS
@@ -83,25 +83,12 @@ Main features
 
 6. KNOWN LIMITS
 
-  - Nobody outside the project has tried it yet.
+
   - The rules were tested on made-up logs, one public sample and one real PC.
     Detection quality in general has not been measured.
-  - One early screen test stalled. It did not happen again in 11 more runs, and
-    the cause is not proven.
   - Dropping files onto the window has only been tested in code, not by hand.
   - Studio needs Microsoft Edge WebView2, which some Windows 10 PCs lack.
-  - Builds are not signed, so Windows may show a warning.
 
-
-7. STILL TO DECIDE OR DO
-
-  [ ] Studio's licence
-  [ ] Code signing
-  [ ] Check whether the name "Aegis" is free to use
-  [ ] Add the licence texts that 9 bundled packages do not include
-  [ ] Let 3 to 5 IT support people try the sample case
-  [x] Merge the branch "studio-tauri" into "main"
-  [ ] Push to GitHub
 
 
 8. HOW TO RUN IT
